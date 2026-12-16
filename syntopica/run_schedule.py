@@ -1,6 +1,7 @@
 """schedule: install the launchd jobs that refresh atrium and serve its context."""
 
 import os
+import platform
 import plistlib
 import sys
 from pathlib import Path
@@ -20,7 +21,8 @@ def run_schedule(data: str | None) -> int:
     except FileNotFoundError as error:
         print(f"schedule: {error}", file=sys.stderr)
         return 1
-    if sys.platform != "darwin":
+    # Not sys.platform: mypy narrows it and calls the rest unreachable on Linux.
+    if platform.system() != "Darwin":
         print("schedule: only launchd on macOS is supported", file=sys.stderr)
         return 1
     document = read_config_document(root)

@@ -22,7 +22,7 @@ def test_both_jobs_are_written_with_absolute_paths_and_loaded(
     engines = {name: {"path": f"engines/{name}"} for name in ("brain", "atrium", "scribe")}
     data = _instance(tmp_path, engines, atrium={}, conversations={})
     monkeypatch.setenv("HOME", str(tmp_path / "home"))
-    monkeypatch.setattr("sys.platform", "darwin")
+    monkeypatch.setattr("platform.system", lambda: "Darwin")
     calls: list[tuple[str, ...]] = []
 
     def run(argv: tuple[str, ...]) -> subprocess.CompletedProcess[str]:
@@ -52,7 +52,7 @@ def test_an_instance_without_atrium_is_refused(
 ) -> None:
     data = _instance(tmp_path, {"brain": {"path": "engines/brain"}})
     monkeypatch.setenv("HOME", str(tmp_path / "home"))
-    monkeypatch.setattr("sys.platform", "darwin")
+    monkeypatch.setattr("platform.system", lambda: "Darwin")
     assert run_schedule(str(data)) == 1
     assert "no atrium component" in capsys.readouterr().err
     assert not (tmp_path / "home" / "Library").exists()
