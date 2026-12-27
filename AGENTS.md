@@ -18,7 +18,7 @@ anywhere by this setup.
 | --------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
 | `brain`   | the wiki engine: index, link graph, lint, doctor                                   | git, uv, Python 3.12+                                                  |
 | `clips`   | capture web pages and newsletters and turn them into cited wiki pages              | `brain`; Node 22+, pnpm; a model transport the person configures later |
-| `atrium`  | retrieval over the person's own agent conversation history, served to you over MCP | Node 22+, pnpm (for the conversation export)                           |
+| `atrium`  | retrieval over the person's own agent conversation history, served to you over MCP | Node 22.13+, pnpm (for the conversation export)                        |
 
 If the person did not say which components they want, ask once. The default
 is `brain` alone.
@@ -32,14 +32,14 @@ Two optional pieces live outside this menu because they are not engines:
   the client id of a GitHub App the person registers and installs on that
   repository alone. Its capture-service fields stay empty unless they deploy
   the next one.
-- **capture**, a phone URL inbox on Cloudflare Workers
+- **capture**, a phone URL inbox, a small Next.js service
   (https://github.com/syntopica/capture). This one is a deployment of their
   own; point the clipper at its origin afterwards.
 
 Also optional, and unrelated to any wiki instance: **tadu**
-(https://github.com/syntopica/tadu), a checker and skills for a per-repository
-agent backlog. `uv tool install git+https://github.com/syntopica/tadu`; the
-skills come with the `tadu` plugin from this marketplace. Offer it only when
+(https://github.com/syntopica/tadu), a per-repository backlog that agents and
+people share, one JSON file per task. `uv tool install tadu`; the skills come
+with the `tadu` plugin from this marketplace. Offer it only when
 the person asks about backlogs.
 
 ## Steps
@@ -137,9 +137,22 @@ Result: the export prints `"ok": true` with a record count, and the ingest
 prints how many conversations became records. The ingest also records the
 refresh the doctor asks about, so both of its staleness checks turn green.
 `--source` takes any supported client (`claude-code`, `codex`, `cursor`, ...)
-and may be repeated; `pnpm conversations:export --help` lists them. Until this
-runs, atrium's doctor reports the archive and the refresh as absent, which is
+and may be repeated; `engines/scribe/scripts/lib/conversations/constants/CONVERSATION_SOURCES.ts`
+lists them. Until this runs, atrium's doctor reports the archive and the refresh as absent, which is
 honest: there is nothing to retrieve yet.
+
+Then name this wiki as the machine default. Atrium uses it when a session runs
+outside the wiki, and its doctor fails while no default exists. The command
+keeps a default that is already there; if it names another wiki, ask the person
+before changing it.
+
+```bash
+mkdir -p ~/.config/atrium
+[ -e ~/.config/atrium/instance ] || printf '%s\n' "$data" > ~/.config/atrium/instance
+cat ~/.config/atrium/instance
+```
+
+Result: the absolute path of the data directory.
 
 ### 7. Verify
 
@@ -228,6 +241,9 @@ dev.syntopica.atrium-context`, each with the property list it wrote under
 every hour: export, merge into the archive, ingest, embed, and a published
 doctor report; it logs to `<data>/atrium/refresh.log`. The second keeps the
 embedding model resident so `atrium context` answers in well under a second.
+The hourly export has no `--source` filter: it reads every supported client on
+the machine, not only the ones chosen in step 6. Tell the person that before
+scheduling it, and leave the job off when they want only some of them.
 Run the command again after moving the wiki or a checkout. launchd is the only
 scheduler supported; on another system, run `atrium-refresh` from that
 system's scheduler with `SYNTOPICA_DATA` set.

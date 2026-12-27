@@ -53,7 +53,7 @@ echoing a secret into chat, a commit or a file outside the instance is not.
 Read the engine's `SCHEMA.md` (in the brain checkout named by
 `engines.brain.path`) before writing a page: it governs frontmatter, folder
 placement and links. Write the cross-link while writing the page; a page nothing
-links to is an orphan the lint reports. After writing, run the index:
+links to is an orphan that `brain graph` reports. After writing, run the index:
 
 ```bash
 <engines.brain.path>/bin/brain index
