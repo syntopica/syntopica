@@ -71,7 +71,7 @@ jobs:
 
       # Step 8 registers the server with the client's own command.
       - name: Install the client CLIs
-        run: npm install --global @anthropic-ai/claude-code @openai/codex
+        run: npm install --global @anthropic-ai/claude-code @openai/codex # zizmor: ignore[adhoc-packages] the clients under test have no lockfile here
 
       - name: Follow AGENTS.md
         run: |
