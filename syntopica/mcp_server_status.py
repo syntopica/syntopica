@@ -4,6 +4,8 @@ import subprocess
 from collections.abc import Callable
 from pathlib import Path
 
+from syntopica.registered_atrium_paths import registered_atrium_paths
+
 Run = Callable[[tuple[str, ...]], subprocess.CompletedProcess[str]]
 
 
@@ -13,12 +15,15 @@ def mcp_server_status(client: str, run: Run, data: Path, checkout: Path) -> str:
     A name test alone answered yes for a server pointing at another wiki, and
     an entry merely beginning with `atrium` satisfied it too, so the hub
     reported a connection the client did not have. The registration stores the
-    two absolute paths that decide which wiki answers, so both are compared.
+    two absolute paths that decide which wiki answers, so both are compared as
+    resolved paths: a substring test accepted `/w-old` for `/w`.
     """
-    result = run((client, "mcp", "get", "atrium"))
+    flags = ("--json",) if client == "codex" else ()
+    result = run((client, "mcp", "get", "atrium", *flags))
     if result.returncode != 0:
         return "absent"
-    registered = result.stdout
-    if str(checkout) in registered and f"SYNTOPICA_DATA={data}" in registered:
-        return "matches"
-    return "conflict"
+    registered = registered_atrium_paths(client, result.stdout)
+    if registered is None:
+        return "conflict"
+    actual = tuple(Path(path).resolve() for path in registered)
+    return "matches" if actual == (checkout.resolve(), data.resolve()) else "conflict"
