@@ -280,6 +280,7 @@ refresh was too recent. The hook only asks launchd to start the job from
 
 ## Later
 
+- Add a component to an existing wiki: run its step 3 block, then `syntopica add --with clips` (or `atrium`) in the data directory.
 - Update: `git pull` in each `engines/*` checkout, then `uv tool upgrade syntopica`.
 - Health: `syntopica doctor` at any time.
 - The `syntopica` skill you installed tells a session how to query, write,

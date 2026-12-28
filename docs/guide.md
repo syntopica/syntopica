@@ -49,7 +49,7 @@ Pick the components for your new wiki before step 4 of [AGENTS.md](https://githu
 
 The hub includes brain even if you only name clips or atrium. You need pnpm for either option. Clips documents Node.js 22 or newer. Scribe requires Node.js 22.13 or newer.
 
-If you already have a wiki, keep its `syntopica.config.json`. Running `init` again stops with `already exists`. Cloning another engine alone does not enable it. Back up your files before editing the configuration. You can create a separate example wiki with the components you want and compare its configuration with yours. Keep the paths and settings for your own data.
+If you already have a wiki, keep its `syntopica.config.json`. Running `init` again stops with `already exists`. Cloning another engine alone does not enable it. Clone and install the engines the new components need beside your brain checkout, then run `syntopica add --with clips` (or `atrium`) in the wiki. It adds the missing sections and engine entries, creates the directories they need and keeps the values you already set. It rewrites the file with two-space indentation.
 
 ### What the hub writes and checks
 

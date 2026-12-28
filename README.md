@@ -107,7 +107,7 @@ Add [clips](https://github.com/syntopica/clips) to turn saved web pages and news
 
 The hub is at version 0.1.0. [CI](https://github.com/syntopica/syntopica/blob/main/.github/workflows/quality.yml) checks Python 3.12 and 3.13 on Ubuntu. The example above also ran on macOS. CI does not cover Windows. The built-in scheduler only supports macOS.
 
-Brain searches for words. It can miss the same idea in different words. Semantic search needs an Atrium index with embeddings. The hub has no command to add components to an existing configuration. [Choose your setup](https://github.com/syntopica/syntopica/blob/main/docs/guide.md#choose-components) before importing data.
+Brain searches for words. It can miss the same idea in different words. Semantic search needs an Atrium index with embeddings. `syntopica add --with` puts more components into an existing configuration. [Choose your setup](https://github.com/syntopica/syntopica/blob/main/docs/guide.md#choose-components) before importing data.
 
 You or your agent have to write the notes. If you only need a few project decisions, keep a Markdown file beside your code. If you need a shared editor in a browser, use a hosted wiki. The hub does not serve one.
 
