@@ -107,7 +107,7 @@ With Atrium, you can also set up the [Claude Code session recorder](https://gith
 
 ### Scheduled refresh on macOS
 
-Review your conversation sources before enabling `syntopica schedule`. The [refresh script](https://github.com/syntopica/atrium/blob/main/bin/atrium-refresh) runs Scribe without the first export's `--source` filter. It can pick up histories from other supported clients. If you want only selected sources, leave the schedule off.
+Review your conversation sources before enabling `syntopica schedule`. The [refresh script](https://github.com/syntopica/atrium/blob/main/bin/atrium-refresh) does not reuse the first export's `--source` filter: by default it exports every client Scribe supports. To limit it, list the clients in `.config/refresh-sources` under your data directory, for example `claude-code,codex`. The list limits new exports only; conversations already in the archive stay there.
 
 The command writes two launchd jobs under `Library/LaunchAgents/` in your home directory and loads them. One refreshes the archive and index hourly. The other starts the resident context service. The job names are fixed, so scheduling another wiki replaces those jobs. See step 9 of the agent guide for the logs and optional Claude Code hooks.
 
