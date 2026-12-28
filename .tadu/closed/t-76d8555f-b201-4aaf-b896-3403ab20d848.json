@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-76d8555f-b201-4aaf-b896-3403ab20d848",
   "title": "Read the Codex MCP registration with --json: codex mcp get masks env values, so client and doctor report a correct atrium server as another instance",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "normal",
@@ -18,5 +18,10 @@
   ],
   "done_when": [
     "syntopica client codex prints 'registered mcp server atrium' and doctor prints 'registered for this instance' against Codex 0.171.0, with a test feeding the masked plain output."
+  ],
+  "closed": "2026-12-28",
+  "result": "Read the Codex MCP registration with --json: codex mcp get masks env values, so client and doctor report a correct atrium server as another instance",
+  "evidence": [
+    "f9ded69: codex registrations are read with --json. Against codex-cli 0.180.0 with a temporary CODEX_HOME, syntopica client codex prints 'registered mcp server atrium' and a second run 'already registered for this instance'. tests/test_mcp_server_status.py covers the JSON shape; the masked text output is no longer parsed."
   ]
 }
