@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-2e88a55e-ca52-4f6a-93de-70f4b0582ced",
   "title": "Run the setup guide's shell blocks in CI",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "test",
   "priority": "normal",
@@ -11,5 +11,10 @@
   "notes": [
     "A broken block in the guide was found by hand and fixed; nothing would catch the next one.",
     "Found while rewriting the documentation on 2026-12-28. Reproduce it before fixing."
+  ],
+  "closed": "2026-12-28",
+  "result": "Run the setup guide's shell blocks in CI",
+  "evidence": [
+    "7dc3bc4 and cb9f619: the setup guide job runs every bash block of AGENTS.md except syntopica schedule (launchd). CI run 52256474371 green."
   ]
 }

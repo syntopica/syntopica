@@ -2,7 +2,7 @@
   "tadu": 2,
   "id": "t-ad19e461-1416-4bce-a92c-7b987957509b",
   "title": "Make the combined sample in test-data pass from a fresh clone",
-  "state": "pending",
+  "state": "done",
   "category": "general",
   "type": "bug",
   "priority": "normal",
@@ -11,5 +11,10 @@
   "notes": [
     "A fresh clone of syntopica/test-data lacks brain/captures and brain/.ingest, which syntopica.config.json names, because Git does not keep empty directories. Its configuration schema snapshot is older than the one clips expects. docs/engine-checks.md there shows the manual fix. Smallest step: commit a placeholder file in both directories, refresh the snapshot and shorten that guide.",
     "Filed here because test-data has no backlog of its own."
+  ],
+  "closed": "2026-12-28",
+  "result": "Make the combined sample in test-data pass from a fresh clone",
+  "evidence": [
+    "syntopica/test-data 6f5aadb: placeholders committed and schema snapshot refreshed; both samples exit 0 on a fresh clone, locally and in the Examples workflow."
   ]
 }
