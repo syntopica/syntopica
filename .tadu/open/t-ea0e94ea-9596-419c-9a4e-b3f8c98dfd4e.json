@@ -1,0 +1,15 @@
+{
+  "tadu": 2,
+  "id": "t-ea0e94ea-9596-419c-9a4e-b3f8c98dfd4e",
+  "title": "Run the test-data examples in CI",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "low",
+  "kind": "task",
+  "created": "2026-12-28",
+  "notes": [
+    "syntopica/test-data has no workflow, so a change in an engine can break the sample without notice. Smallest step: run the README example on a fresh clone in one scheduled and push workflow.",
+    "Filed here because test-data has no backlog of its own."
+  ]
+}
