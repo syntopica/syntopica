@@ -1,0 +1,15 @@
+{
+  "tadu": 2,
+  "id": "t-a5652147-783b-459f-ba53-01b3a9aa0e98",
+  "title": "Match the MCP server by resolved path instead of substring",
+  "state": "pending",
+  "category": "general",
+  "type": "bug",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-28",
+  "notes": [
+    "`mcp_server_status.py` checks the registered server by a path substring, so a similar path passes.",
+    "Found while rewriting the documentation on 2026-12-28. Reproduce it before fixing."
+  ]
+}

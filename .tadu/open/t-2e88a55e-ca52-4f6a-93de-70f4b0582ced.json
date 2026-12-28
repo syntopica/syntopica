@@ -1,0 +1,15 @@
+{
+  "tadu": 2,
+  "id": "t-2e88a55e-ca52-4f6a-93de-70f4b0582ced",
+  "title": "Run the setup guide's shell blocks in CI",
+  "state": "pending",
+  "category": "general",
+  "type": "test",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-28",
+  "notes": [
+    "A broken block in the guide was found by hand and fixed; nothing would catch the next one.",
+    "Found while rewriting the documentation on 2026-12-28. Reproduce it before fixing."
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "tadu": 2,
+  "id": "t-93ed069a-6a63-4513-89f1-88931f21de30",
+  "title": "Add a command that adds components to an existing configuration",
+  "state": "pending",
+  "category": "general",
+  "type": "feature",
+  "priority": "normal",
+  "kind": "task",
+  "created": "2026-12-28",
+  "notes": [
+    "The only way today is to edit the configuration by hand.",
+    "Found while rewriting the documentation on 2026-12-28. Reproduce it before fixing."
+  ]
+}
