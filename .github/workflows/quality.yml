@@ -46,10 +46,13 @@ jobs:
       - name: Run the quality gate
         run: uv run codeality-py gate --json
 
-  smoke:
-    name: onboarding smoke (brain + clips)
+  # Every shell block of AGENTS.md, in order, as an agent is told to run them.
+  # tests/setup_guide_script.py holds the few lines a runner cannot run as
+  # written. The transcript and the wiki are fixtures on a disposable host.
+  setup-guide:
+    name: setup guide
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -66,98 +69,22 @@ jobs:
         with:
           version: 10
 
-      - name: Install the hub from this checkout
-        run: uv tool install . && syntopica --version
+      # Step 8 registers the server with the client's own command.
+      - name: Install the client CLIs
+        run: npm install --global @anthropic-ai/claude-code @openai/codex
 
-      # AGENTS.md, executed literally. Every line here is a line the contract
-      # tells an agent to run; if the contract changes, this job changes.
-      - name: Follow AGENTS.md for brain and clips
+      - name: Follow AGENTS.md
         run: |
-          mkdir -p "$RUNNER_TEMP/wiki/engines" && cd "$RUNNER_TEMP/wiki"
-          git clone --depth 1 https://github.com/syntopica/brain.git engines/brain
-          (cd engines/brain && uv sync)
-          git clone --depth 1 https://github.com/syntopica/clips.git engines/clips
-          (cd engines/clips && pnpm install --frozen-lockfile)
-          syntopica init --with brain,clips
-          cat > pages/start.md <<'PAGE'
-          ---
-          title: Start
-          type: concept
-          updated: 2026-09-17
-          summary: 'The starting point for this wiki.'
-          sources: []
-          ---
+          python3 -m tests.setup_guide_script . > "$RUNNER_TEMP/setup-guide.sh"
+          bash "$RUNNER_TEMP/setup-guide.sh"
 
-          The only page, for now.
-          PAGE
-          engines/brain/bin/brain index
-          engines/brain/bin/brain lint
-          syntopica doctor
+      - name: Check the clips commands the wiki is ready for
+        run: |
+          cd ~/wiki
           engines/clips/clips.sh --data "$PWD" status
           engines/clips/clips.sh --data "$PWD" ingest --dry-run
-
-      - name: Connect a client against a temporary HOME
-        env:
-          HOME: ${{ runner.temp }}/home
-        run: |
-          mkdir -p "$HOME"
-          cd "$RUNNER_TEMP/wiki"
-          syntopica client codex
-          test -f "$HOME/.codex/skills/syntopica/SKILL.md"
-
-  atrium-smoke:
-    name: onboarding smoke (brain + atrium)
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
-
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: '22'
-
-      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
-        with:
-          version: 10
-
-      - name: Install the hub and the atrium CLI
-        run: |
-          uv tool install . && syntopica --version
-          uv tool install "git+https://github.com/syntopica/atrium#egg=atrium[mcp]"
-          atrium --help > /dev/null
-
-      # AGENTS.md steps 3, 4, 6 and 7 for brain + atrium, executed literally.
-      # The transcript is a fixture: the export reads a HOME this job writes,
-      # so no real conversation is involved.
-      - name: Follow AGENTS.md for brain and atrium
-        run: |
-          mkdir -p "$RUNNER_TEMP/wiki/engines" && cd "$RUNNER_TEMP/wiki"
-          git clone --depth 1 https://github.com/syntopica/brain.git engines/brain
-          (cd engines/brain && uv sync)
-          git clone --depth 1 https://github.com/syntopica/atrium.git engines/atrium
-          (cd engines/atrium && uv sync --extra mcp)
-          git clone --depth 1 https://github.com/syntopica/scribe.git engines/scribe
-          (cd engines/scribe && pnpm install --frozen-lockfile)
-          syntopica init --with brain,atrium
-          mkdir -p "$RUNNER_TEMP/fixture-home/.claude/projects/fixture"
-          cat > "$RUNNER_TEMP/fixture-home/.claude/projects/fixture/s1.jsonl" <<'JSONL'
-          {"type":"user","sessionId":"fixture-1","timestamp":"2026-09-17T08:00:00Z","cwd":"/tmp/fixture","message":{"role":"user","content":"How is the wiki indexed?"}}
-          {"type":"assistant","sessionId":"fixture-1","timestamp":"2026-09-17T08:01:00Z","message":{"role":"assistant","content":"brain index rewrites index.md from each page summary."}}
-          JSONL
-          data="$PWD"
-          (cd engines/scribe && pnpm conversations:export \
-            --output "$data/conversations/archive.jsonl" \
-            --home "$RUNNER_TEMP/fixture-home" --source claude-code)
-          uv run --project engines/atrium atrium ingest "$data/conversations/archive.jsonl"
-          mkdir -p ~/.config/atrium
-          [ -e ~/.config/atrium/instance ] || printf '%s\n' "$data" > ~/.config/atrium/instance
-          cat ~/.config/atrium/instance
-          syntopica doctor
+          test -f ~/.claude/skills/syntopica/SKILL.md
+          test -f ~/.codex/skills/syntopica/SKILL.md
 
   security:
     name: secrets + workflow lint
